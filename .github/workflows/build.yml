@@ -1,0 +1,35 @@
+
+name: Build TEF6686 Firmware
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Compile firmware
+        run: pio run -e esp32
+
+      - name: Save firmware files
+        uses: actions/upload-artifact@v4
+        with:
+          name: TEF6686-Firmware
+          path: .pio/build/esp32/*.bin
+          if-no-files-found: error
